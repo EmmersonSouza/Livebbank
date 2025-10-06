@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.6" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.0" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.2.1" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
+    <PackageReference Include="QuestPDF" Version="2024.10.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FiancaAluguel.DataAccess\FiancaAluguel.DataAccess.csproj" />
+    <ProjectReference Include="..\FiancaAluguel.Models\FiancaAluguel.Models.csproj" />
+    <ProjectReference Include="..\FiancaAluguel.Repository\FiancaAluguel.Repository.csproj" />
+    <ProjectReference Include="..\FiancaAluguel.Service\FiancaAluguel.Service.csproj" />
+    <ProjectReference Include="..\FiancaAluguel.Common\FiancaAluguel.Common.csproj" />
+  </ItemGroup>
+
+</Project>

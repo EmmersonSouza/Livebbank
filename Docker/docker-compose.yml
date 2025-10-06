@@ -1,0 +1,46 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: livebbank-db
+    environment:
+      - POSTGRES_USER=livebbank
+      - POSTGRES_PASSWORD=Thiago1789Ae@
+      - POSTGRES_DB=livebbank_db
+    volumes:
+      - livebbank_pgdata:/var/lib/postgresql/data
+    networks:
+      - livebbank_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U livebbank"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ..
+      dockerfile: Livebbank.API/Dockerfile
+    container_name: livebbank-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Host=db;Database=livebbank_db;Username=livebbank;Password=Thiago1789Ae@;Port=5432
+    ports:
+      - "8080:8080"
+    networks:
+      - livebbank_net
+
+networks:
+  livebbank_net:
+    driver: bridge
+
+volumes:
+  livebbank_pgdata:
+    driver: local
+
+

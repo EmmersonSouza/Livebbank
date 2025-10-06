@@ -1,0 +1,6 @@
+@Livebbank.api_HostAddress = http://localhost:5195
+
+GET {{Livebbank.api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
