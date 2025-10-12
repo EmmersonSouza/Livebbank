@@ -27,6 +27,13 @@ IMAGE_REGISTRY="ghcr.io"
 IMAGE_NAME="livebbank"
 IMAGE_TAG="latest"
 
+# Set KUBECONFIG for K3s
+export KUBECONFIG=/root/.kube/config
+# Fallback to K3s default if not found
+if [ ! -f "$KUBECONFIG" ]; then
+    export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+fi
+
 # Banner
 echo -e "${BLUE}"
 echo "═══════════════════════════════════════════════════════"

@@ -86,7 +86,7 @@ echo -e "${BLUE}🐳 Step 3: Installing Docker...${NC}"
 
 # Check if Docker is already installed
 if command -v docker &> /dev/null; then
-    echo -e "${YELLOW}⚠️  Docker already installed$(NC)"
+    echo -e "${YELLOW}⚠️  Docker already installed${NC}"
     docker --version
 else
     # Remove old versions
@@ -155,13 +155,22 @@ fi
 
 # Set up kubeconfig for kubectl
 mkdir -p $HOME/.kube
-cp /etc/rancher/k3s/k3s.yaml $HOME/.kube/config
-chmod 600 $HOME/.kube/config
+
+# Copy kubeconfig if not already present or if K3s was just installed
+if [ ! -f "$HOME/.kube/config" ] || [ ! -s "$HOME/.kube/config" ]; then
+    cp /etc/rancher/k3s/k3s.yaml $HOME/.kube/config
+    chmod 600 $HOME/.kube/config
+    echo -e "${GREEN}✅ Kubeconfig created${NC}"
+else
+    echo -e "${YELLOW}⚠️  Kubeconfig already exists, skipping...${NC}"
+fi
+
 export KUBECONFIG=$HOME/.kube/config
 
 # Add to bashrc
 if ! grep -q "KUBECONFIG" $HOME/.bashrc; then
     echo "export KUBECONFIG=$HOME/.kube/config" >> $HOME/.bashrc
+    echo -e "${GREEN}✅ Added KUBECONFIG to .bashrc${NC}"
 fi
 
 echo ""
@@ -223,6 +232,20 @@ echo ""
 # Step 9: Create Namespace
 #==============================================================================
 echo -e "${BLUE}📦 Step 9: Creating Livebbank namespace...${NC}"
+
+# Wait for K3s to be fully ready
+echo -e "${YELLOW}⏳ Waiting for Kubernetes to be ready...${NC}"
+for i in {1..30}; do
+    if kubectl get nodes &>/dev/null; then
+        echo -e "${GREEN}✅ Kubernetes is ready${NC}"
+        break
+    fi
+    if [ $i -eq 30 ]; then
+        echo -e "${RED}❌ Timeout waiting for Kubernetes${NC}"
+        exit 1
+    fi
+    sleep 2
+done
 
 kubectl create namespace livebbank --dry-run=client -o yaml | kubectl apply -f -
 
