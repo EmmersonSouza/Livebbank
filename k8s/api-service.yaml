@@ -7,10 +7,11 @@ metadata:
     app: livebbank-api
     tier: backend
 spec:
-  type: ClusterIP  # Use LoadBalancer for cloud, or NodePort for local
+  type: NodePort  # Exposes the API on a specific port on the node
   ports:
   - port: 80
     targetPort: 8080
+    nodePort: 30800  # Access via VPS_IP:30800 (closest to 8080 in NodePort range)
     protocol: TCP
     name: http
   selector:

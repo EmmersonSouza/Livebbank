@@ -189,6 +189,7 @@ firewall-cmd --permanent --add-port=6443/tcp    # K8s API
 firewall-cmd --permanent --add-port=80/tcp      # HTTP
 firewall-cmd --permanent --add-port=443/tcp     # HTTPS
 firewall-cmd --permanent --add-port=10250/tcp   # Kubelet
+firewall-cmd --permanent --add-port=30800/tcp   # API NodePort
 firewall-cmd --reload
 
 echo -e "${GREEN}✅ Firewall configured${NC}"
@@ -279,7 +280,7 @@ echo "2️⃣  Test connection from your PC:"
 echo "   kubectl get nodes"
 echo ""
 echo "3️⃣  Deploy Livebbank:"
-echo "   ./scripts/deploy-k8s.ps1 -Component all"
+echo "   cd /root/livebbank/scripts && ./deploy-to-vps.sh"
 echo ""
 echo -e "${BLUE}📊 Server Information:${NC}"
 echo "  External IP: $(curl -s ifconfig.me)"
@@ -287,9 +288,9 @@ echo "  Internal IP: $(hostname -I | awk '{print $1}')"
 echo "  Hostname: $(hostname)"
 echo ""
 echo -e "${BLUE}🔗 Access URLs (after deployment):${NC}"
-echo "  Swagger: http://$(curl -s ifconfig.me)/swagger"
-echo "  Health: http://$(curl -s ifconfig.me)/health"
-echo "  API: http://$(curl -s ifconfig.me)/api"
+echo "  Swagger: http://$(curl -s ifconfig.me):30800/swagger"
+echo "  Health: http://$(curl -s ifconfig.me):30800/health"
+echo "  API: http://$(curl -s ifconfig.me):30800/api"
 echo ""
 echo -e "${GREEN}🎉 VPS is ready for Kubernetes deployment!${NC}"
 echo ""
@@ -312,8 +313,8 @@ Kubeconfig location: /etc/rancher/k3s/k3s.yaml
 
 Next steps:
 1. Configure kubectl on local PC
-2. Deploy Livebbank with: ./scripts/deploy-k8s.ps1
-3. Access Swagger at: http://$(curl -s ifconfig.me)/swagger
+2. Deploy Livebbank with: ./scripts/deploy-to-vps.sh
+3. Access Swagger at: http://$(curl -s ifconfig.me):30800/swagger
 EOF
 
 echo -e "${BLUE}ℹ️  Setup info saved to: /root/livebbank-setup-info.txt${NC}"

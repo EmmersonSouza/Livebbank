@@ -28,8 +28,8 @@ spec:
       # - name: registry-credentials  # Uncomment if using private registry
       containers:
       - name: api
-        image: livebbank-api:latest  # Replace with your actual image
-        imagePullPolicy: Always
+        image: livebbank-api:latest  # Local image built on VPS
+        imagePullPolicy: IfNotPresent  # Use local image if available
         ports:
         - containerPort: 8080
           name: http

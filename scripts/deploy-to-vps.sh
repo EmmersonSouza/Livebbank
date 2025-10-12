@@ -76,12 +76,36 @@ fi
 echo ""
 
 #==============================================================================
-# Step 2: Get Current Directory
+# Step 2: Build Docker Image
 #==============================================================================
-echo -e "${BLUE}📂 Step 2: Locating Kubernetes manifests...${NC}"
+echo -e "${BLUE}🐳 Step 2: Building Docker image...${NC}"
 
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-K8S_DIR="$SCRIPT_DIR/../k8s"
+PROJECT_ROOT="$SCRIPT_DIR/.."
+K8S_DIR="$PROJECT_ROOT/k8s"
+
+cd "$PROJECT_ROOT"
+
+# Check if image exists
+if docker images | grep -q "livebbank-api.*latest"; then
+    echo -e "${YELLOW}⚠️  Image already exists, skipping build...${NC}"
+    echo -e "${YELLOW}💡 To rebuild, run: docker rmi livebbank-api:latest${NC}"
+else
+    echo -e "${YELLOW}Building livebbank-api:latest...${NC}"
+    docker build -t livebbank-api:latest -f Livebbank.API/Dockerfile .
+    
+    echo -e "${YELLOW}Importing to K3s...${NC}"
+    docker save livebbank-api:latest | k3s ctr images import -
+    
+    echo -e "${GREEN}✅ Docker image built and imported${NC}"
+fi
+
+echo ""
+
+#==============================================================================
+# Step 3: Locate Kubernetes Manifests
+#==============================================================================
+echo -e "${BLUE}📂 Step 3: Locating Kubernetes manifests...${NC}"
 
 if [ ! -d "$K8S_DIR" ]; then
     echo -e "${RED}❌ Kubernetes manifests not found at: $K8S_DIR${NC}"
@@ -92,9 +116,9 @@ echo -e "${GREEN}✅ Found manifests at: $K8S_DIR${NC}"
 echo ""
 
 #==============================================================================
-# Step 3: Deploy Secrets and ConfigMaps
+# Step 4: Deploy Secrets and ConfigMaps
 #==============================================================================
-echo -e "${BLUE}🔐 Step 3: Deploying Secrets and ConfigMaps...${NC}"
+echo -e "${BLUE}🔐 Step 4: Deploying Secrets and ConfigMaps...${NC}"
 
 kubectl apply -f "$K8S_DIR/secret.yaml" -n $NAMESPACE
 kubectl apply -f "$K8S_DIR/configmap.yaml" -n $NAMESPACE
@@ -103,9 +127,9 @@ echo -e "${GREEN}✅ Secrets and ConfigMaps deployed${NC}"
 echo ""
 
 #==============================================================================
-# Step 4: Deploy PostgreSQL
+# Step 5: Deploy PostgreSQL
 #==============================================================================
-echo -e "${BLUE}🗄️  Step 4: Deploying PostgreSQL...${NC}"
+echo -e "${BLUE}🗄️  Step 5: Deploying PostgreSQL...${NC}"
 
 kubectl apply -f "$K8S_DIR/postgres-pvc.yaml" -n $NAMESPACE
 kubectl apply -f "$K8S_DIR/postgres-deployment.yaml" -n $NAMESPACE
@@ -118,9 +142,9 @@ echo -e "${GREEN}✅ PostgreSQL deployed and ready${NC}"
 echo ""
 
 #==============================================================================
-# Step 5: Deploy API
+# Step 6: Deploy API
 #==============================================================================
-echo -e "${BLUE}🚀 Step 5: Deploying Livebbank API...${NC}"
+echo -e "${BLUE}🚀 Step 6: Deploying Livebbank API...${NC}"
 
 kubectl apply -f "$K8S_DIR/api-deployment.yaml" -n $NAMESPACE
 kubectl apply -f "$K8S_DIR/api-service.yaml" -n $NAMESPACE
@@ -133,9 +157,9 @@ echo -e "${GREEN}✅ API deployed and ready${NC}"
 echo ""
 
 #==============================================================================
-# Step 6: Deploy Ingress
+# Step 7: Deploy Ingress
 #==============================================================================
-echo -e "${BLUE}🌐 Step 6: Deploying Ingress...${NC}"
+echo -e "${BLUE}🌐 Step 7: Deploying Ingress...${NC}"
 
 if [ -f "$K8S_DIR/ingress.yaml" ]; then
     kubectl apply -f "$K8S_DIR/ingress.yaml" -n $NAMESPACE
@@ -147,9 +171,9 @@ fi
 echo ""
 
 #==============================================================================
-# Step 7: Verify Deployment
+# Step 8: Verify Deployment
 #==============================================================================
-echo -e "${BLUE}✅ Step 7: Verifying deployment...${NC}"
+echo -e "${BLUE}✅ Step 8: Verifying deployment...${NC}"
 
 echo ""
 echo -e "${YELLOW}📦 Pods:${NC}"
@@ -166,9 +190,9 @@ kubectl get ingress -n $NAMESPACE 2>/dev/null || echo "No ingress configured"
 echo ""
 
 #==============================================================================
-# Step 8: Run Health Check
+# Step 9: Run Health Check
 #==============================================================================
-echo -e "${BLUE}🩺 Step 8: Running health checks...${NC}"
+echo -e "${BLUE}🩺 Step 9: Running health checks...${NC}"
 
 # Get service external IP or NodePort
 SERVICE_TYPE=$(kubectl get svc livebbank-api-service -n $NAMESPACE -o jsonpath='{.spec.type}')
@@ -203,7 +227,7 @@ fi
 echo ""
 
 #==============================================================================
-# Step 9: Display Access Information
+# Step 10: Display Access Information
 #==============================================================================
 echo -e "${GREEN}"
 echo "═══════════════════════════════════════════════════════"
@@ -217,9 +241,9 @@ EXTERNAL_IP=$(curl -s ifconfig.me 2>/dev/null || echo "YOUR_VPS_IP")
 
 echo -e "${BLUE}🌐 Access URLs:${NC}"
 echo ""
-echo -e "  Swagger UI:  ${GREEN}http://$EXTERNAL_IP/swagger${NC}"
-echo -e "  Health:      ${GREEN}http://$EXTERNAL_IP/health${NC}"
-echo -e "  API Base:    ${GREEN}http://$EXTERNAL_IP/api${NC}"
+echo -e "  Swagger UI:  ${GREEN}http://$EXTERNAL_IP:30800/swagger${NC}"
+echo -e "  Health:      ${GREEN}http://$EXTERNAL_IP:30800/health${NC}"
+echo -e "  API Base:    ${GREEN}http://$EXTERNAL_IP:30800/api${NC}"
 echo ""
 
 echo -e "${BLUE}📊 Deployment Status:${NC}"
@@ -252,9 +276,9 @@ Namespace: $NAMESPACE
 External IP: $EXTERNAL_IP
 
 Access URLs:
-- Swagger: http://$EXTERNAL_IP/swagger
-- Health: http://$EXTERNAL_IP/health
-- API: http://$EXTERNAL_IP/api
+- Swagger: http://$EXTERNAL_IP:30800/swagger
+- Health: http://$EXTERNAL_IP:30800/health
+- API: http://$EXTERNAL_IP:30800/api
 
 Deployment Status:
 $(kubectl get all -n $NAMESPACE)
