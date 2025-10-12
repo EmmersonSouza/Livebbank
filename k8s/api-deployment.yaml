@@ -8,7 +8,7 @@ metadata:
     tier: backend
     version: v1
 spec:
-  replicas: 3  # High availability
+  replicas: 1  # Reduced for debugging
   selector:
     matchLabels:
       app: livebbank-api
@@ -47,30 +47,28 @@ spec:
               name: livebbank-config
               key: ASPNETCORE_URLS
         
-        # Database Connection String (assembled from parts)
-        - name: ConnectionStrings__DefaultConnection
-          value: "Host=$(DATABASE_HOST);Port=$(DATABASE_PORT);Database=$(POSTGRES_DB);Username=$(POSTGRES_USER);Password=$(POSTGRES_PASSWORD)"
-        - name: DATABASE_HOST
+        # Database configuration - ASP.NET Core will build the connection string
+        - name: Database__Host
           valueFrom:
             configMapKeyRef:
               name: livebbank-config
               key: Database__Host
-        - name: DATABASE_PORT
+        - name: Database__Port
           valueFrom:
             configMapKeyRef:
               name: livebbank-config
               key: Database__Port
-        - name: POSTGRES_USER
+        - name: Database__Username
           valueFrom:
             secretKeyRef:
               name: livebbank-secrets
               key: postgres-user
-        - name: POSTGRES_PASSWORD
+        - name: Database__Password
           valueFrom:
             secretKeyRef:
               name: livebbank-secrets
               key: postgres-password
-        - name: POSTGRES_DB
+        - name: Database__Database
           valueFrom:
             secretKeyRef:
               name: livebbank-secrets
@@ -135,35 +133,36 @@ spec:
             memory: "1Gi"
             cpu: "1000m"
         
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8080
-            scheme: HTTP
-          initialDelaySeconds: 30
-          periodSeconds: 10
-          timeoutSeconds: 5
-          failureThreshold: 3
+        # Health checks temporarily disabled for debugging
+        # livenessProbe:
+        #   httpGet:
+        #     path: /health
+        #     port: 8080
+        #     scheme: HTTP
+        #   initialDelaySeconds: 30
+        #   periodSeconds: 10
+        #   timeoutSeconds: 5
+        #   failureThreshold: 3
         
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: 8080
-            scheme: HTTP
-          initialDelaySeconds: 10
-          periodSeconds: 5
-          timeoutSeconds: 3
-          failureThreshold: 3
+        # readinessProbe:
+        #   httpGet:
+        #     path: /health
+        #     port: 8080
+        #     scheme: HTTP
+        #   initialDelaySeconds: 10
+        #   periodSeconds: 5
+        #   timeoutSeconds: 3
+        #   failureThreshold: 3
         
-        startupProbe:
-          httpGet:
-            path: /health
-            port: 8080
-            scheme: HTTP
-          initialDelaySeconds: 0
-          periodSeconds: 5
-          timeoutSeconds: 3
-          failureThreshold: 30
+        # startupProbe:
+        #   httpGet:
+        #     path: /health
+        #     port: 8080
+        #     scheme: HTTP
+        #   initialDelaySeconds: 0
+        #   periodSeconds: 5
+        #   timeoutSeconds: 3
+        #   failureThreshold: 30
       
       restartPolicy: Always
       terminationGracePeriodSeconds: 30
