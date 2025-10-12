@@ -10,4 +10,8 @@ public class EmployeeContact : BaseModel
     [Required]
     public string Phone { get; set; }
     public string? Position {get;set;} = null;
+    
+    // CRECI (Conselho Regional de Corretores de Imóveis) - Brazilian real estate license
+    [MaxLength(20)]
+    public string? Creci { get; set; }
 }

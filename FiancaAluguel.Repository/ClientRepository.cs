@@ -32,4 +32,36 @@ public class ClientRepository : Repository<Client>, IClientRepository
             await _context.SaveChangesAsync();
         }
     }
+
+    public async Task<Client?> GetByApiKeyAsync(string apiKey)
+    {
+        return await _context.Set<Client>()
+            .Include(c => c.RealStateAgency)
+                .ThenInclude(a => a.Information)
+            .FirstOrDefaultAsync(c => c.ApiKey == apiKey && c.IsActive && !c.IsDeleted);
+    }
+
+    public async Task<Client?> GetByRealStateAgencyIdAsync(long agencyId)
+    {
+        return await _context.Set<Client>()
+            .Include(c => c.RealStateAgency)
+                .ThenInclude(a => a.Information)
+            .FirstOrDefaultAsync(c => c.RealStateAgencyId == agencyId && !c.IsDeleted);
+    }
+
+    public async Task<Client?> GetByExternalIdAsync(string externalId)
+    {
+        return await _context.Set<Client>()
+            .Include(c => c.RealStateAgency)
+                .ThenInclude(a => a.Information)
+            .FirstOrDefaultAsync(c => 
+                c.RealStateAgency!.ExternalId == externalId && 
+                !c.IsDeleted);
+    }
+
+    public async Task<bool> ApiKeyExistsAsync(string apiKey)
+    {
+        return await _context.Set<Client>()
+            .AnyAsync(c => c.ApiKey == apiKey && !c.IsDeleted);
+    }
 }

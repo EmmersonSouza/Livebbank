@@ -1,0 +1,183 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: livebbank-api
+  namespace: livebbank
+  labels:
+    app: livebbank-api
+    tier: backend
+    version: v1
+spec:
+  replicas: 3  # High availability
+  selector:
+    matchLabels:
+      app: livebbank-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: livebbank-api
+        tier: backend
+        version: v1
+    spec:
+      # imagePullSecrets:
+      # - name: registry-credentials  # Uncomment if using private registry
+      containers:
+      - name: api
+        image: livebbank-api:latest  # Replace with your actual image
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        env:
+        # Environment from ConfigMap
+        - name: ASPNETCORE_ENVIRONMENT
+          valueFrom:
+            configMapKeyRef:
+              name: livebbank-config
+              key: ASPNETCORE_ENVIRONMENT
+        - name: ASPNETCORE_URLS
+          valueFrom:
+            configMapKeyRef:
+              name: livebbank-config
+              key: ASPNETCORE_URLS
+        
+        # Database Connection String (assembled from parts)
+        - name: ConnectionStrings__DefaultConnection
+          value: "Host=$(DATABASE_HOST);Port=$(DATABASE_PORT);Database=$(POSTGRES_DB);Username=$(POSTGRES_USER);Password=$(POSTGRES_PASSWORD)"
+        - name: DATABASE_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: livebbank-config
+              key: Database__Host
+        - name: DATABASE_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: livebbank-config
+              key: Database__Port
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: livebbank-secrets
+              key: postgres-user
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: livebbank-secrets
+              key: postgres-password
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: livebbank-secrets
+              key: postgres-database
+        
+        # JWT Settings from Secret
+        - name: JwtSettings__SecretKey
+          valueFrom:
+            secretKeyRef:
+              name: livebbank-secrets
+              key: jwt-secret-key
+        - name: JwtSettings__Issuer
+          valueFrom:
+            secretKeyRef:
+              name: livebbank-secrets
+              key: jwt-issuer
+        - name: JwtSettings__Audience
+          valueFrom:
+            secretKeyRef:
+              name: livebbank-secrets
+              key: jwt-audience
+        - name: JwtSettings__ExpirationMinutes
+          valueFrom:
+            secretKeyRef:
+              name: livebbank-secrets
+              key: jwt-expiration-minutes
+        
+        # Assertiva Settings
+        - name: Assertiva__ApiBaseUrl
+          valueFrom:
+            configMapKeyRef:
+              name: livebbank-config
+              key: Assertiva__ApiBaseUrl
+        - name: Assertiva__ClientId
+          valueFrom:
+            secretKeyRef:
+              name: livebbank-secrets
+              key: assertiva-client-id
+        - name: Assertiva__ClientSecret
+          valueFrom:
+            secretKeyRef:
+              name: livebbank-secrets
+              key: assertiva-client-secret
+        
+        # Clicksign Settings
+        - name: Clicksign__BaseUrl
+          valueFrom:
+            configMapKeyRef:
+              name: livebbank-config
+              key: Clicksign__BaseUrl
+        - name: Clicksign__ApiKey
+          valueFrom:
+            secretKeyRef:
+              name: livebbank-secrets
+              key: clicksign-api-key
+        
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+        
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 0
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 30
+      
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+      
+      # Affinity rules for high availability
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - livebbank-api
+              topologyKey: kubernetes.io/hostname

@@ -1,7 +1,12 @@
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 public class RealStateAgency : BaseModel 
 {
+    // External ID para integração com WordPress ou outros sistemas
+    [MaxLength(100)]
+    public string? ExternalId { get; set; }
+    
     // One-to-One relationships
     public long InformationId { get; set; }
     [ForeignKey(nameof(InformationId))]

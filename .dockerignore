@@ -1,0 +1,62 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Documentation
+*.md
+LICENSE
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Kubernetes
+k8s/
+
+# Build artifacts
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# NuGet
+**/.nuget/
+**/packages/
+*.nupkg
+
+# Test results
+**/TestResults/
+**/*.trx
+**/*.coverage
+
+# IDE
+.vs/
+.vscode/
+**/.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# OS
+.DS_Store
+Thumbs.db
+*~
+
+# Logs
+**/logs/
+*.log
+
+# Temporary files
+**/temp/
+**/tmp/
+**/.tmp/
+
+# Database
+**/*.db
+**/*.sqlite
+
+# Build output to exclude
+build_output.txt

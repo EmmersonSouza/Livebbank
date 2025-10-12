@@ -2,6 +2,8 @@ using FiancaAluguel.Common.Models;
 using FiancaAluguel.Models.DTOs.Scoring;
 using FiancaAluguel.Models.Models.Scoring;
 using FiancaAluguel.Service;
+using Livebbank.API.Attributes;
+using Livebbank.API.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,11 +11,13 @@ namespace Livebbank.API.Controllers;
 
 /// <summary>
 /// Controller para análise de score e planos de fiança
+/// Requer autenticação e valida isolamento por agência
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
 [Produces("application/json")]
 [Authorize]
+[RequireAgency] // Garante que apenas usuários com agency_id válido no token podem acessar
 public class ScoringController : ControllerBase
 {
     private readonly IScoringService _scoringService;
@@ -41,6 +45,10 @@ public class ScoringController : ControllerBase
     {
         try
         {
+            // Obter agency_id do token JWT (garantido pelo [RequireAgency])
+            var agencyId = this.GetAgencyId();
+            var agencyName = this.GetAgencyName();
+
             if (!ModelState.IsValid)
             {
                 var errors = ModelState.Values
@@ -52,9 +60,10 @@ public class ScoringController : ControllerBase
                     "Dados de entrada inválidos", StatusCodes.Status400BadRequest, errors));
             }
 
-            _logger.LogInformation("Recebida solicitação de análise de score para {TipoAnalise}",
-                solicitacao.TipoAnalise);
+            _logger.LogInformation("Agência {AgencyName} (ID: {AgencyId}) solicitou análise de score para {TipoAnalise}",
+                agencyName, agencyId, solicitacao.TipoAnalise);
 
+            // TODO: Passar agencyId para o service garantir isolamento no repository
             var resultado = await _scoringService.SolicitarAnaliseScoreAsync(solicitacao);
 
             return Ok(ApiResponse<ResultadoAnaliseScoreDto>.SuccessResponse(

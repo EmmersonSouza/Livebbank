@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: livebbank-config
+  namespace: livebbank
+data:
+  # Application Settings
+  ASPNETCORE_ENVIRONMENT: "Production"
+  ASPNETCORE_URLS: "http://+:8080"
+  
+  # Logging Settings
+  Logging__LogLevel__Default: "Information"
+  Logging__LogLevel__Microsoft: "Warning"
+  Logging__LogLevel__Microsoft.AspNetCore: "Warning"
+  
+  # Assertiva API Settings
+  Assertiva__ApiBaseUrl: "https://api.assertivasolucoes.com.br"
+  Assertiva__OAuthBaseUrl: "https://api.assertivasolucoes.com.br/oauth2"
+  Assertiva__TokenPath: "/v3/token"
+  
+  # Clicksign Settings
+  Clicksign__BaseUrl: "https://app.clicksign.com"
+  
+  # Database Settings (host and port, credentials in secret)
+  Database__Host: "postgres-service"
+  Database__Port: "5432"

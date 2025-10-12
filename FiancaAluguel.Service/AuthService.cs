@@ -39,11 +39,18 @@ public class AuthService : IAuthService
             return null;
         }
 
+        // Obter informações completas do cliente
+        var client = await _clientRepository.GetByClientIdAsync(request.ClientId);
+        if (client == null)
+        {
+            return null;
+        }
+
         // Atualizar último uso do cliente
         await _clientRepository.UpdateLastUsedAsync(request.ClientId);
 
-        // Gerar token JWT
-        var token = GenerateJwtToken(request.ClientId);
+        // Gerar token JWT com informações da agência
+        var token = GenerateJwtToken(client.ClientId, client.RealStateAgencyId, client.Name);
         
         var expirationTime = DateTime.UtcNow.AddMinutes(_expirationMinutes);
         
@@ -98,7 +105,7 @@ public class AuthService : IAuthService
         }
     }
 
-    private string GenerateJwtToken(string clientId)
+    private string GenerateJwtToken(string clientId, long agencyId, string agencyName)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
         var key = Encoding.ASCII.GetBytes(_secretKey);
@@ -109,7 +116,10 @@ public class AuthService : IAuthService
             Subject = new ClaimsIdentity(new[]
             {
                 new Claim("client_id", clientId),
+                new Claim("agency_id", agencyId.ToString()),
+                new Claim("agency_name", agencyName),
                 new Claim(ClaimTypes.NameIdentifier, clientId),
+                new Claim(ClaimTypes.Name, agencyName),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new Claim(JwtRegisteredClaimNames.Iat, new DateTimeOffset(DateTime.UtcNow).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
             }),

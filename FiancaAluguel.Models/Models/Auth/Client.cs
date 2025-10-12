@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FiancaAluguel.Models.Models.Auth;
 
@@ -22,4 +23,14 @@ public class Client : BaseModel
     public bool IsActive { get; set; } = true;
 
     public DateTime? LastUsedAt { get; set; }
+
+    // Foreign key for Real State Agency (required)
+    [Required]
+    public long RealStateAgencyId { get; set; }
+    [ForeignKey(nameof(RealStateAgencyId))]
+    public RealStateAgency? RealStateAgency { get; set; }
+
+    // API Key for easy single-key authentication
+    [MaxLength(100)]
+    public string? ApiKey { get; set; }
 }
